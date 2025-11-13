@@ -1,0 +1,24 @@
+from machine import Pin
+import time
+
+led = Pin(15, Pin.OUT)
+button = Pin(14, Pin.IN, Pin.PULL_DOWN)
+
+last_press = 0  # Time of last valid button press (ms)
+
+def handle_interrupt(pin):
+    global last_press
+    current_time = time.ticks_ms()
+    
+    # Debounce: ignore triggers within 200ms
+    if time.ticks_diff(current_time, last_press) > 200:
+        print("Button Pressed!")
+        led.toggle()
+        last_press = current_time
+
+# Attach interrupt for rising edge
+button.irq(trigger=Pin.IRQ_RISING, handler=handle_interrupt)
+
+while True:
+    print("Main loop running...")
+    time.sleep(1)
